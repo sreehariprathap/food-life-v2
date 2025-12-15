@@ -1,108 +1,77 @@
-import { PlusIcon, FireIcon, ChartBarIcon } from '@heroicons/react/24/outline';
+'use client';
+
+import { useState } from 'react';
+import CalorieProgressBar from '../components/CalorieProgressBar';
+import QuickAddMenu from '../components/QuickAddMenu';
+import { useTodayCalories } from '../hooks/useTodayCalories';
+import { toast } from 'sonner';
 
 export default function Home() {
-  return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="space-y-8">
-        {/* Welcome Section */}
+  const { consumed, target, loading, addCalories } = useTodayCalories();
+
+  const handleAddItem = async (item: any, quantity: number) => {
+    try {
+      const totalCalories = item.calories * quantity;
+      await addCalories(totalCalories);
+      
+      // Show success toast
+      toast.success(`Added ${quantity}x ${item.name} (${totalCalories.toFixed(0)} cal)`, {
+        duration: 3000,
+        position: 'top-center',
+      });
+    } catch (error) {
+      toast.error('Failed to add item. Please try again.');
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-3xl font-bold text-gray-900 sm:text-4xl">
-            Welcome to Food Life
-          </h1>
-          <p className="mt-4 text-lg text-gray-600">
-            Track your calories and maintain a healthy lifestyle
-          </p>
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading your daily progress...</p>
         </div>
+      </div>
+    );
+  }
 
-        {/* Quick Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-white rounded-lg shadow p-6">
-            <div className="flex items-center">
-              <FireIcon className="h-8 w-8 text-red-500" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-500">Calories Today</p>
-                <p className="text-2xl font-semibold text-gray-900">1,240</p>
-              </div>
+  return (
+    <div className="min-h-screen bg-linear-to-br from-blue-50 via-white to-purple-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="space-y-6">
+          {/* Header */}
+          <div className="text-center mb-8">
+            <div className="inline-flex items-center space-x-2 bg-white/80 backdrop-blur-sm rounded-full px-4 py-2 shadow-sm">
+              <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+              <span className="text-sm text-gray-600">
+                {new Date().toLocaleDateString('en-US', { 
+                  weekday: 'long', 
+                  month: 'long', 
+                  day: 'numeric' 
+                })}
+              </span>
             </div>
           </div>
-          
-          <div className="bg-white rounded-lg shadow p-6">
-            <div className="flex items-center">
-              <ChartBarIcon className="h-8 w-8 text-blue-500" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-500">Goal Progress</p>
-                <p className="text-2xl font-semibold text-gray-900">62%</p>
-              </div>
-            </div>
-          </div>
-          
-          <div className="bg-white rounded-lg shadow p-6">
-            <div className="flex items-center">
-              <div className="h-8 w-8 bg-green-500 rounded-full flex items-center justify-center">
-                <span className="text-white font-bold text-sm">7</span>
-              </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-500">Streak Days</p>
-                <p className="text-2xl font-semibold text-gray-900">Days</p>
-              </div>
-            </div>
-          </div>
-        </div>
 
-        {/* Quick Actions */}
-        <div className="bg-white rounded-lg shadow p-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">Quick Actions</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <button className="flex flex-col items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-              <PlusIcon className="h-8 w-8 text-blue-600 mb-2" />
-              <span className="text-sm font-medium text-gray-700">Add Meal</span>
-            </button>
-            
-            <button className="flex flex-col items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-              <FireIcon className="h-8 w-8 text-red-600 mb-2" />
-              <span className="text-sm font-medium text-gray-700">Log Exercise</span>
-            </button>
-            
-            <button className="flex flex-col items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-              <ChartBarIcon className="h-8 w-8 text-green-600 mb-2" />
-              <span className="text-sm font-medium text-gray-700">View Progress</span>
-            </button>
-            
-            <button className="flex flex-col items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-              <div className="h-8 w-8 bg-purple-600 rounded-full flex items-center justify-center mb-2">
-                <span className="text-white font-bold text-xs">W</span>
-              </div>
-              <span className="text-sm font-medium text-gray-700">Water Intake</span>
-            </button>
-          </div>
-        </div>
+          {/* Calorie Progress Bar */}
+          <CalorieProgressBar consumed={consumed} target={target} />
 
-        {/* Recent Meals */}
-        <div className="bg-white rounded-lg shadow p-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">Recent Meals</h2>
-          <div className="space-y-3">
-            <div className="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
-              <div>
-                <p className="font-medium text-gray-900">Breakfast - Oatmeal with Berries</p>
-                <p className="text-sm text-gray-500">8:30 AM</p>
-              </div>
-              <span className="text-sm font-medium text-gray-900">320 cal</span>
+          {/* Quick Add Menu */}
+          <QuickAddMenu onAddItem={handleAddItem} />
+
+          {/* Daily Summary Stats */}
+          <div className="grid grid-cols-3 gap-4">
+            <div className="bg-white/80 backdrop-blur-sm rounded-xl p-4 text-center border border-white/20">
+              <div className="text-2xl font-bold text-blue-600">{((consumed / target) * 100).toFixed(0)}%</div>
+              <div className="text-xs text-gray-600">Goal Progress</div>
             </div>
-            
-            <div className="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
-              <div>
-                <p className="font-medium text-gray-900">Lunch - Grilled Chicken Salad</p>
-                <p className="text-sm text-gray-500">12:45 PM</p>
-              </div>
-              <span className="text-sm font-medium text-gray-900">450 cal</span>
+            <div className="bg-white/80 backdrop-blur-sm rounded-xl p-4 text-center border border-white/20">
+              <div className="text-2xl font-bold text-green-600">{Math.max(0, target - consumed).toFixed(0)}</div>
+              <div className="text-xs text-gray-600">Remaining</div>
             </div>
-            
-            <div className="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
-              <div>
-                <p className="font-medium text-gray-900">Snack - Apple with Peanut Butter</p>
-                <p className="text-sm text-gray-500">3:20 PM</p>
-              </div>
-              <span className="text-sm font-medium text-gray-900">180 cal</span>
+            <div className="bg-white/80 backdrop-blur-sm rounded-xl p-4 text-center border border-white/20">
+              <div className="text-2xl font-bold text-purple-600">7</div>
+              <div className="text-xs text-gray-600">Day Streak</div>
             </div>
           </div>
         </div>

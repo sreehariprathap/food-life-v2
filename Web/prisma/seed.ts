@@ -427,6 +427,75 @@ async function main() {
 
   console.log('✅ Created daily calorie entries');
 
+  // Create sample consumed food items
+  await Promise.all([
+    // Today's breakfast
+    prisma.consumedFoodItem.create({
+      data: {
+        userId: user.id,
+        foodItemId: foodItems[4].id, // Oatmeal
+        quantity: 100,
+        consumedAt: new Date(today.setHours(8, 0, 0, 0)),
+        calories: 68,
+        protein: 2.4,
+        carbs: 12,
+        fat: 1.4,
+      },
+    }),
+    prisma.consumedFoodItem.create({
+      data: {
+        userId: user.id,
+        foodItemId: foodItems[6].id, // Banana
+        quantity: 120,
+        consumedAt: new Date(today.setHours(8, 15, 0, 0)),
+        calories: 107,
+        protein: 1.3,
+        carbs: 27.6,
+        fat: 0.4,
+      },
+    }),
+    // Today's lunch - using a combo
+    prisma.consumedFoodItem.create({
+      data: {
+        userId: user.id,
+        comboId: combos[1].id, // Grilled Chicken Salad
+        quantity: 1, // 1 serving
+        consumedAt: new Date(today.setHours(12, 30, 0, 0)),
+        calories: 250,
+        protein: 35,
+        carbs: 8,
+        fat: 8,
+      },
+    }),
+    // Yesterday's items
+    prisma.consumedFoodItem.create({
+      data: {
+        userId: user.id,
+        comboId: combos[0].id, // Healthy Breakfast Bowl
+        quantity: 1,
+        consumedAt: new Date(yesterday.setHours(7, 30, 0, 0)),
+        calories: 200,
+        protein: 15,
+        carbs: 30,
+        fat: 3,
+      },
+    }),
+    prisma.consumedFoodItem.create({
+      data: {
+        userId: user.id,
+        comboId: combos[2].id, // Salmon Rice Bowl
+        quantity: 1,
+        consumedAt: new Date(yesterday.setHours(18, 0, 0, 0)),
+        calories: 450,
+        protein: 30,
+        carbs: 35,
+        fat: 18,
+      },
+    }),
+  ]);
+
+  console.log('✅ Created consumed food items');
+
   console.log('🎉 Database seeding completed successfully!');
 }
 

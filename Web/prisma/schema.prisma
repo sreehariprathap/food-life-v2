@@ -1,179 +1,41 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
-// User management
-model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String
-  phone     String?
-  height    Float?   // in cm
-  weight    Float?   // in kg
-  bmi       Float?   // calculated BMI
-  bmr       Float?   // calculated BMR
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  // Relations
-  goals             UserGoal[]
-  dailyCalories     DailyCalories[]
-  consumedFoodItems ConsumedFoodItem[]
-
-  @@map("users")
-}
-
-// Customizable user goals
-model UserGoal {
-  id     String @id @default(cuid())
-  userId String
-  item   String // e.g., "daily_calories", "protein_intake", "water_intake"
-  value  String // flexible string to store various types of values
-  unit   String? // e.g., "kcal", "g", "ml"
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([userId, item])
-  @@map("user_goals")
-}
-
-// Food categories for better organization
 model FoodCategory {
-  id          String @id @default(cuid())
-  name        String @unique
+  id          String     @id @default(dbgenerated("(gen_random_uuid())::text"))
+  name        String     @unique
   description String?
-
-  foodItems FoodItem[]
+  foodItems   FoodItem[]
 
   @@map("food_categories")
 }
 
-// Individual food items with macro nutrients
 model FoodItem {
-  id           String  @id @default(cuid())
-  name         String  @unique
-  description  String?
-  categoryId   String?
-  
-  // Nutritional info per 100g
-  calories     Float
-  protein      Float   // in grams
-  carbs        Float   // in grams
-  fat          Float   // in grams
-  fiber        Float?  // in grams
-  sugar        Float?  // in grams
-  sodium       Float?  // in mg
-  
-  // Additional micronutrients (optional)
-  vitaminA     Float?  // in mcg
-  vitaminC     Float?  // in mg
-  calcium      Float?  // in mg
-  iron         Float?  // in mg
-  
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-
-  // Relations
-  category          FoodCategory?       @relation(fields: [categoryId], references: [id])
-  comboItems        FoodComboItem[]
-  consumedFoodItems ConsumedFoodItem[]
+  id          String        @id @default(dbgenerated("(gen_random_uuid())::text"))
+  name        String        @unique
+  description String?
+  categoryId  String?
+  calories    Float
+  protein     Float
+  carbs       Float
+  fat         Float
+  fiber       Float?
+  sugar       Float?
+  sodium      Float?
+  vitaminA    Float?
+  vitaminC    Float?
+  calcium     Float?
+  iron        Float?
+  createdAt   DateTime?     @default(now()) @db.Timestamp(6)
+  updatedAt   DateTime?     @default(now()) @updatedAt @db.Timestamp(6)
+  category    FoodCategory? @relation(fields: [categoryId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@map("food_items")
-}
-
-// Enum for meal tags
-enum MealTag {
-  BREAKFAST
-  LUNCH
-  DINNER
-  SNACK
-  ANYTIME
-  MISCELLANEOUS
-}
-
-// Food combos (meals)
-model FoodCombo {
-  id          String   @id @default(cuid())
-  name        String   @unique
-  description String?
-  tag         MealTag  @default(ANYTIME)
-  
-  // Calculated totals (sum of all combo items)
-  totalCalories Float
-  totalProtein  Float
-  totalCarbs    Float
-  totalFat      Float
-  
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  // Relations
-  comboItems        FoodComboItem[]
-  consumedFoodItems ConsumedFoodItem[]
-
-  @@map("food_combos")
-}
-
-// Junction table for food combos and their items with quantities
-model FoodComboItem {
-  id         String @id @default(cuid())
-  comboId    String
-  foodItemId String
-  quantity   Float  // in grams
-  
-  // Relations
-  combo    FoodCombo @relation(fields: [comboId], references: [id], onDelete: Cascade)
-  foodItem FoodItem  @relation(fields: [foodItemId], references: [id], onDelete: Cascade)
-
-  @@unique([comboId, foodItemId])
-  @@map("food_combo_items")
-}
-
-// Daily calorie tracking for users
-model DailyCalories {
-  id              String   @id @default(cuid())
-  userId          String
-  date            DateTime
-  targetCalories  Float
-  consumedCalories Float   @default(0)
-  
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-
-  // Relations
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([userId, date])
-  @@map("daily_calories")
-}
-
-// Track what users have consumed (either food items or combos)
-model ConsumedFoodItem {
-  id         String    @id @default(cuid())
-  userId     String
-  foodItemId String?   // Either foodItem or combo, not both
-  comboId    String?   // Either foodItem or combo, not both
-  quantity   Float     // in grams
-  consumedAt DateTime  @default(now())
-  
-  // Calculated values at time of consumption (for historical accuracy)
-  calories   Float
-  protein    Float
-  carbs      Float
-  fat        Float
-
-  // Relations
-  user     User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  foodItem FoodItem?  @relation(fields: [foodItemId], references: [id])
-  combo    FoodCombo? @relation(fields: [comboId], references: [id])
-
-  @@map("consumed_food_items")
 }
